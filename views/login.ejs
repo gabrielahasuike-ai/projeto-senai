@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Siciliano - Login Administrador</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-body">
+
+    <header class="admin-navbar">
+        <a href="/" class="logo">
+            <img src="/img/Landing/logo.png" alt="Biblioteca Siciliano">
+        </a>
+
+        <nav class="admin-nav-links">
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/usuarios">Usuários</a>
+            <a href="/movimentacoes">Movimentações</a>
+            <a href="/categorias">Categoria</a>
+            <a href="/produtos">Lista de produtos</a>
+            <a href="/admin/logout">Sair</a>
+        </nav>
+    </header>
+
+    <main class="admin-login-wrapper">
+        <div class="login-header-title">
+            <h1>Bem-vindo(a) Administrador!</h1>
+            <p>Acesse o painel de gerenciamento da Biblioteca Siciliano</p>
+        </div>
+
+        <div class="login-card">
+            <div class="login-card-bar"></div>
+
+            <% if (typeof erro !== 'undefined' && erro) { %>
+                <div class="login-alert-erro"><%= erro %></div>
+            <% } %>
+
+            <form action="/admin/login" method="POST">
+                <div class="login-field">
+                    <label for="email">E-mail</label>
+                    <input type="text" id="email" name="email" placeholder="Digite o seu e-mail">
+                </div>
+
+                <div class="login-field">
+                    <label for="senha">Senha</label>
+                    <input type="password" id="senha" name="senha" placeholder="Digite sua Senha" required>
+                </div>
+
+                <button type="submit" class="btn-login-submit">Entrar</button>
+            </form>
+        </div>
+    </main>
+
+</body>
+</html>

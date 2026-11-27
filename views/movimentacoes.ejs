@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Siciliano - Movimentações</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-body">
+
+    <header class="admin-navbar">
+        <a href="/" class="logo">
+            <img src="/img/Landing/logo.png" alt="Biblioteca Siciliano">
+        </a>
+
+        <nav class="admin-nav-links">
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/usuarios">Usuários</a>
+            <a href="/movimentacoes" class="active">Movimentações</a>
+            <a href="/categorias">Categoria</a>
+            <a href="/produtos">Lista de produtos</a>
+            <a href="/admin/logout">Sair</a>
+        </nav>
+    </header>
+
+    <main class="dashboard-wrapper">
+        <div class="users-header-row">
+            <div class="dashboard-header" style="margin-bottom: 0;">
+                <h1>Movimentações</h1>
+                <p>Gerencie as movimentações do sistema</p>
+            </div>
+
+            <button type="button" class="btn-novo-usuario" onclick="abrirModalNovaMov()">
+                + Nova movimentação
+            </button>
+        </div>
+
+        <div class="users-table-wrapper">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>DATA</th>
+                        <th>PRODUTO</th>
+                        <th>TIPO</th>
+                        <th style="text-align: center;">QUANTIDADE</th>
+                        <th>USUÁRIO</th>
+                        <th style="text-align: center;">AÇÕES</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (!movimentacoes || movimentacoes.length === 0) { %>
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 30px; color: #9C9488;">
+                                Nenhuma movimentação registrada.
+                            </td>
+                        </tr>
+                    <% } else { %>
+                        <% movimentacoes.forEach(m => { %>
+                            <tr>
+                                <td><%= new Date(m.data).toLocaleDateString('pt-BR') %></td>
+                                <td><strong><%= m.descricao || m.nome_do_produto || ('Produto #' + m.produto_id) %></strong></td>
+                                <td>
+                                    <span class="badge-situacao <%= m.tipo === 'Entrada' ? 'ativo' : 'inativo' %>">
+                                        <%= m.tipo %>
+                                    </span>
+                                </td>
+                                <td style="text-align: center; font-weight: 600;"><%= m.quantidade %></td>
+                                <td><%= m.usuario_nome || 'Administrador' %></td>
+                                <td style="text-align: center;">
+                                    <div class="mov-actions-group">
+                                        <button 
+                                            type="button" 
+                                            class="btn-editar-usuario"
+                                            data-id="<%= m.id %>"
+                                            data-produto="<%= m.produto_id %>"
+                                            data-tipo="<%= m.tipo %>"
+                                            data-quantidade="<%= m.quantidade %>"
+                                            onclick="abrirModalEditarMov(this)">
+                                            Editar
+                                        </button>
+
+                                        <form action="/movimentacoes/excluir/<%= m.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Deseja deletar esta movimentação?')">
+                                            <button type="submit" class="btn-deletar-usuario">
+                                                Deletar
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal: Nova Movimentação -->
+    <div id="modalNovaMov" class="modal-overlay" style="display: none;">
+        <div class="modal-box">
+            <div class="login-card-bar"></div>
+            <h2>Nova Movimentação</h2>
+            <form action="/movimentacoes/registrar" method="POST">
+                <div class="login-field">
+                    <label>Produto (Livro)</label>
+                    <select name="produto_id" class="modal-select" required>
+                        <% produtos.forEach(p => { %>
+                            <option value="<%= p.id %>"><%= p.nome_do_produto %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="login-field">
+                    <label>Tipo de Movimentação</label>
+                    <select name="tipo" class="modal-select">
+                        <option value="Entrada">Entrada</option>
+                        <option value="Saída">Saída</option>
+                    </select>
+                </div>
+                <div class="login-field">
+                    <label>Quantidade</label>
+                    <input type="number" name="quantidade" min="1" placeholder="Ex: 10" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-modal-cancelar" onclick="fecharModaisMov()">Cancelar</button>
+                    <button type="submit" class="btn-modal-salvar">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Editar Movimentação -->
+    <div id="modalEditarMov" class="modal-overlay" style="display: none;">
+        <div class="modal-box">
+            <div class="login-card-bar"></div>
+            <h2>Editar Movimentação</h2>
+            <form id="formEditarMov" method="POST">
+                <div class="login-field">
+                    <label>Produto (Livro)</label>
+                    <select id="editMovProduto" name="produto_id" class="modal-select" required>
+                        <% produtos.forEach(p => { %>
+                            <option value="<%= p.id %>"><%= p.nome_do_produto %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="login-field">
+                    <label>Tipo de Movimentação</label>
+                    <select id="editMovTipo" name="tipo" class="modal-select">
+                        <option value="Entrada">Entrada</option>
+                        <option value="Saída">Saída</option>
+                    </select>
+                </div>
+                <div class="login-field">
+                    <label>Quantidade</label>
+                    <input type="number" id="editMovQtd" name="quantidade" min="1" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-modal-cancelar" onclick="fecharModaisMov()">Cancelar</button>
+                    <button type="submit" class="btn-modal-salvar">Atualizar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function abrirModalNovaMov() {
+            document.getElementById('modalNovaMov').style.display = 'flex';
+        }
+
+        function abrirModalEditarMov(botao) {
+            const id = botao.dataset.id;
+            document.getElementById('formEditarMov').action = `/movimentacoes/editar/${id}`;
+            document.getElementById('editMovProduto').value = botao.dataset.produto;
+            document.getElementById('editMovTipo').value = botao.dataset.tipo;
+            document.getElementById('editMovQtd').value = botao.dataset.quantidade;
+            document.getElementById('modalEditarMov').style.display = 'flex';
+        }
+
+        function fecharModaisMov() {
+            document.getElementById('modalNovaMov').style.display = 'none';
+            document.getElementById('modalEditarMov').style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>

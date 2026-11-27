@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Siciliano - Catálogo de Produtos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-body">
+
+    <!-- Cabeçalho Público (igual ao da Landing Page) -->
+    <header class="navbar">
+        <div class="logo">
+            <a href="/">
+                <img src="/img/Landing/logo.png" alt="Biblioteca Siciliano">
+            </a>
+        </div>
+        <nav class="nav-links">
+            <a href="/">Início</a>
+            <a href="/sobre">Sobre</a>
+            <a href="/produtos/catalogo" class="active">Produtos</a>
+            <a href="/admin/login">Administrador</a>
+        </nav>
+    </header>
+
+    <main class="dashboard-wrapper">
+        <div class="produtos-top-header">
+            <div class="dashboard-header" style="margin-bottom: 0;">
+                <h1>Nosso Acervo</h1>
+                <p>Explore os livros disponíveis na Biblioteca Siciliano</p>
+            </div>
+        </div>
+
+        <!-- Barra de Pesquisa -->
+        <form action="/produtos/catalogo" method="GET" class="produtos-filter-bar">
+            <div class="search-input-box">
+                <input type="text" name="busca" value="<%= busca %>" placeholder="Buscar livro pelo nome...">
+            </div>
+            <button type="submit" class="btn-buscar-produto">Buscar</button>
+        </form>
+
+        <%
+            const capasProdutos = {
+                28: 'As vantagens de ser invisível.png',
+                18: 'A hipótese do amor.png',
+                14: 'Jantar secreto.png',
+                29: 'HarryPottereaOrdemdaFênix.png',
+                30: 'AmorTeoricamente.png',
+                31: 'PercyJacksoneosOlimpianos.png'
+            };
+        %>
+
+        <!-- Grade de Livros para o Usuário -->
+        <section class="produtos-cards-grid">
+            <% if (!produtos || produtos.length === 0) { %>
+                <p style="color: #8C8C8C; grid-column: 1 / -1; text-align: center; padding: 30px;">
+                    Nenhum livro encontrado no acervo.
+                </p>
+            <% } else { %>
+                <% produtos.forEach(p => { 
+                    const imgSalva = (p.adicionar_imagem || '').trim();
+                    const imgCapa = capasProdutos[p.id] || imgSalva || 'livro1.png';
+                    const srcCapa = (imgCapa.startsWith('http') || imgCapa.startsWith('data:image'))
+                        ? imgCapa
+                        : `/img/Landing/${imgCapa}`;
+                    const valorFormatado = 'R$ ' + parseFloat(p.valor).toFixed(2).replace('.', ','); %>
+                    <div class="produto-item-card">
+                        <div class="produto-capa-box">
+                            <img 
+                                src="<%= srcCapa %>" 
+                                alt="<%= p.nome_do_produto %>"
+                                onerror="this.onerror=null; this.src='/img/Landing/livro1.png';">
+                        </div>
+
+                        <div class="produto-card-body">
+                            <h3 class="produto-card-title"><%= p.nome_do_produto %></h3>
+                            <p style="font-size: 0.78rem; color: #7A7267; margin-bottom: 14px;">
+                                <%= p.descricao || 'Exemplar disponível em nosso acervo.' %>
+                            </p>
+
+                            <div class="produto-specs-list">
+                                <div class="spec-row">
+                                    <span>Valor:</span>
+                                    <strong><%= valorFormatado %></strong>
+                                </div>
+                                <div class="spec-row">
+                                    <span>Disponibilidade:</span>
+                                    <span class="badge-situacao <%= p.quantidade_em_estoque > 0 ? 'ativo' : 'inativo' %>">
+                                        <%= p.quantidade_em_estoque > 0 ? 'Disponível (' + p.quantidade_em_estoque + ')' : 'Indisponível' %>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } %>
+        </section>
+    </main>
+    <footer class="footer-site">
+        <div class="footer-container">
+            <div class="footer-top">
+                <!-- Coluna Esquerda: Marca e Contato -->
+                <div class="footer-brand">
+                    <img src="/img/Landing/logo.png" alt="Biblioteca Siciliano" class="footer-logo">
+                    <p class="footer-desc">
+                        Mais histórias, mais horizontes. Livros escolhidos para inspirar, ensinar e acompanhar você.
+                    </p>
+                    <div class="footer-contact">
+                        <span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                            atendimento@siciliano.com.br
+                        </span>
+                        <span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            (11) 4003-2026
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita: Alinhada à direita conforme o layout -->
+                <div class="footer-social-box">
+                    <h4>Siga a Siciliano</h4>
+                    <div class="social-links-list">
+                        <div class="social-info-row">
+                            <span class="social-icon-circle insta">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                            </span>
+                            <span class="social-handle">@bibliotecasiciliano</span>
+                        </div>
+
+                        <div class="social-info-row">
+                            <span class="social-icon-circle web">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                            </span>
+                            <span class="social-handle">siciliano.com.br</span>
+                        </div>
+
+                        <div class="social-info-row">
+                            <span class="social-icon-circle tiktok">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+                            </span>
+                            <span class="social-handle">@siciliano.oficial</span>
+                        </div>
+                    </div>
+
+                    <p class="secure-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        Site seguro e dados protegidos
+                    </p>
+                </div>
+            </div>
+
+            <!-- Linha Inferior -->
+            <div class="footer-bottom">
+                <p>&copy; 2026 Biblioteca Siciliano. Todos os direitos reservados.</p>
+                <div class="legal-links">
+                    <a href="#">Política de Privacidade</a>
+                    <a href="#">Termos de Uso</a>
+                    <a href="#">Acessibilidade</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

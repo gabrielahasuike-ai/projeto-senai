@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Siciliano - Lista de Produtos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-body">
+
+    <!-- Cabeçalho Admin -->
+    <header class="admin-navbar">
+        <a href="/" class="logo">
+            <img src="/img/Landing/logo.png" alt="Biblioteca Siciliano">
+        </a>
+
+        <nav class="admin-nav-links">
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/usuarios">Usuários</a>
+            <a href="/movimentacoes">Movimentações</a>
+            <a href="/categorias">Categoria</a>
+            <a href="/produtos" class="active">Lista de produtos</a>
+            <a href="/admin/logout">Sair</a>
+        </nav>
+    </header>
+
+    <!-- Painel Principal -->
+    <main class="dashboard-wrapper">
+
+        <!-- Título + Pílula Total Cadastrado -->
+        <div class="produtos-top-header">
+            <div class="dashboard-header" style="margin-bottom: 0;">
+                <h1>Lista de Produtos</h1>
+                <p>Gerencie os produtos do sistema</p>
+            </div>
+
+            <div class="total-cadastrado-pill">
+                <span>Total Cadastrado:</span>
+                <strong><%= String(produtos.length).padStart(2, '0') %> Livros</strong>
+            </div>
+        </div>
+
+        <!-- Barra de Pesquisa e Ordenação -->
+        <form action="/produtos" method="GET" class="produtos-filter-bar">
+            <div class="search-input-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input 
+                    type="text" 
+                    name="busca" 
+                    value="<%= busca %>" 
+                    placeholder="Nome do produto ou categoria...">
+            </div>
+
+            <div class="filter-right-controls">
+                <div class="sort-select-pill">
+                    <span>Ordenar por:</span>
+                    <select name="ordenar" onchange="this.form.submit()">
+                        <option value="padrao" <%= ordenar === 'padrao' ? 'selected' : '' %>>Nome</option>
+                        <option value="nome" <%= ordenar === 'nome' ? 'selected' : '' %>>A - Z</option>
+                        <option value="valor" <%= ordenar === 'valor' ? 'selected' : '' %>>Menor Valor</option>
+                        <option value="estoque" <%= ordenar === 'estoque' ? 'selected' : '' %>>Maior Estoque</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-buscar-produto">Buscar</button>
+            </div>
+        </form>
+
+        <%
+            // Mapeamento das capas padrão da pasta /img/Landing/
+            const capasProdutos = {
+                28: 'As vantagens de ser invisível.png',
+                18: 'A hipótese do amor.png',
+                14: 'Jantar secreto.png',
+                29: 'HarryPottereaOrdemdaFênix.png',
+                30: 'AmorTeoricamente.png',
+                31: 'PercyJacksoneosOlimpianos.png'
+            };
+        %>
+
+        <!-- Grade de Cards de Produtos (3 colunas) -->
+        <section class="produtos-cards-grid">
+            <% if (!produtos || produtos.length === 0) { %>
+                <p style="color: #8C8C8C; grid-column: 1 / -1; text-align: center; padding: 30px;">
+                    Nenhum produto encontrado.
+                </p>
+            <% } else { %>
+                <% produtos.forEach(p => { 
+                    const imgSalva = (p.adicionar_imagem || '').trim();
+                    const imgCapa = capasProdutos[p.id] || imgSalva || 'livro1.png';
+                    const srcCapa = (imgCapa.startsWith('http') || imgCapa.startsWith('data:image'))
+                        ? imgCapa
+                        : `/img/Landing/${imgCapa}`;
+                    const idFormatado = '#' + String(p.id).padStart(3, '0');
+                    const valorFormatado = 'R$ ' + parseFloat(p.valor).toFixed(2).replace('.', ',');
+                    const isAtivo = (p.status || '').toLowerCase() === 'ativo';
+                %>
+                    <div class="produto-item-card">
+                        <div class="produto-capa-box">
+                            <img 
+                                src="<%= srcCapa %>" 
+                                alt="<%= p.nome_do_produto %>"
+                                onerror="this.onerror=null; this.src='/img/Landing/livro1.png';">
+                        </div>
+
+                        <div class="produto-card-body">
+                            <h3 class="produto-card-title"><%= p.nome_do_produto %></h3>
+
+                            <div class="produto-specs-list">
+                                <div class="spec-row">
+                                    <span>Categoria:</span>
+                                    <strong>Livros</strong>
+                                </div>
+                                <div class="spec-row">
+                                    <span>Valor:</span>
+                                    <strong><%= valorFormatado %></strong>
+                                </div>
+                                <div class="spec-row">
+                                    <span>Estoque:</span>
+                                    <strong class="<%= p.quantidade_em_estoque === 0 ? 'estoque-zerado' : '' %>">
+                                        <%= p.quantidade_em_estoque %> unid.
+                                    </strong>
+                                </div>
+                                <div class="spec-row">
+                                    <span>Status:</span>
+                                    <span class="badge-situacao <%= isAtivo ? 'ativo' : 'inativo' %>">
+                                        <%= p.status %>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="produto-card-footer">
+                                <span class="produto-id-tag">ID: <%= idFormatado %></span>
+
+                                <div class="produto-footer-actions">
+                                    <button 
+                                        type="button" 
+                                        class="btn-prod-circle edit"
+                                        title="Editar produto"
+                                        data-id="<%= p.id %>"
+                                        data-nome="<%= p.nome_do_produto %>"
+                                        data-descricao="<%= p.descricao || '' %>"
+                                        data-estoque="<%= p.quantidade_em_estoque %>"
+                                        data-minimo="<%= p.estoque_minimo || 5 %>"
+                                        data-valor="<%= p.valor %>"
+                                        data-imagem="<%= imgSalva %>"
+                                        data-status="<%= p.status %>"
+                                        onclick="abrirModalEditarProd(this)">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                                        </svg>
+                                    </button>
+
+                                    <form action="/produtos/excluir/<%= p.id %>" method="POST" style="display:inline;" onsubmit="return confirm('Deseja excluir este produto?')">
+                                        <button type="submit" class="btn-prod-circle delete" title="Excluir produto">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="3 6 5 6 21 6"></polyline>
+                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } %>
+        </section>
+    </main>
+
+    <!-- Botão Flutuante (+) -->
+    <button type="button" class="fab-add-categoria" title="Novo produto" onclick="abrirModalNovoProd()">
+        +
+    </button>
+
+    <!-- Modal: Novo Produto -->
+    <div id="modalNovoProd" class="modal-overlay" style="display: none;">
+        <div class="modal-box" style="max-height: 92vh; overflow-y: auto;">
+            <div class="login-card-bar"></div>
+            <h2>Novo Produto</h2>
+            <form action="/produtos/criar" method="POST">
+                <div class="login-field">
+                    <label>Nome do Livro</label>
+                    <input type="text" name="nome_do_produto" placeholder="Ex: Dom Casmurro" required>
+                </div>
+                <div class="login-field">
+                    <label>Valor (R$)</label>
+                    <input type="number" step="0.01" name="valor" placeholder="Ex: 39.90" required>
+                </div>
+                <div class="login-field">
+                    <label>Quantidade em Estoque</label>
+                    <input type="number" name="quantidade_em_estoque" min="0" value="10" required>
+                </div>
+                <div class="login-field">
+                    <label>Estoque Mínimo</label>
+                    <input type="number" name="estoque_minimo" min="1" value="5" required>
+                </div>
+                <div class="login-field">
+                    <label>Imagem (clique abaixo e aperte Ctrl + V)</label>
+                    <input 
+                        type="text" 
+                        id="novoProdImagem" 
+                        name="adicionar_imagem" 
+                        placeholder="Cole aqui a imagem (Ctrl + V) ou nome/link..."
+                        onpaste="colarImagemNoCampo(event, 'novoProdImagem', 'previewNovoProdBox', 'previewNovoProdImg')"
+                        oninput="atualizarPreviewLink(this.value, 'previewNovoProdBox', 'previewNovoProdImg')">
+
+                    <div id="previewNovoProdBox" style="display: none; margin-top: 10px; text-align: center;">
+                        <img id="previewNovoProdImg" src="" alt="Pré-visualização" style="max-height: 110px; border-radius: 10px; border: 1px solid #EAE0D0;">
+                    </div>
+                </div>
+                <div class="login-field">
+                    <label>Status</label>
+                    <select name="status" class="modal-select">
+                        <option value="Ativo">Ativo</option>
+                        <option value="Inativo">Inativo</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-modal-cancelar" onclick="fecharModaisProd()">Cancelar</button>
+                    <button type="submit" class="btn-modal-salvar">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Editar Produto -->
+    <div id="modalEditarProd" class="modal-overlay" style="display: none;">
+        <div class="modal-box" style="max-height: 92vh; overflow-y: auto;">
+            <div class="login-card-bar"></div>
+            <h2>Editar Produto</h2>
+            <form id="formEditarProd" method="POST">
+                <input type="hidden" id="editProdDescricao" name="descricao">
+
+                <div class="login-field">
+                    <label>Nome do Livro</label>
+                    <input type="text" id="editProdNome" name="nome_do_produto" required>
+                </div>
+                <div class="login-field">
+                    <label>Valor (R$)</label>
+                    <input type="number" step="0.01" id="editProdValor" name="valor" required>
+                </div>
+                <div class="login-field">
+                    <label>Quantidade em Estoque</label>
+                    <input type="number" id="editProdEstoque" name="quantidade_em_estoque" min="0" required>
+                </div>
+                <div class="login-field">
+                    <label>Estoque Mínimo</label>
+                    <input type="number" id="editProdMinimo" name="estoque_minimo" min="0" required>
+                </div>
+                <div class="login-field">
+                    <label>Imagem (clique abaixo e aperte Ctrl + V)</label>
+                    <input 
+                        type="text" 
+                        id="editProdImagem" 
+                        name="adicionar_imagem"
+                        placeholder="Cole aqui a imagem (Ctrl + V) ou nome/link..."
+                        onpaste="colarImagemNoCampo(event, 'editProdImagem', 'previewEditProdBox', 'previewEditProdImg')"
+                        oninput="atualizarPreviewLink(this.value, 'previewEditProdBox', 'previewEditProdImg')">
+
+                    <div id="previewEditProdBox" style="display: none; margin-top: 10px; text-align: center;">
+                        <img id="previewEditProdImg" src="" alt="Pré-visualização" style="max-height: 110px; border-radius: 10px; border: 1px solid #EAE0D0;">
+                    </div>
+                </div>
+                <div class="login-field">
+                    <label>Status</label>
+                    <select id="editProdStatus" name="status" class="modal-select">
+                        <option value="Ativo">Ativo</option>
+                        <option value="Inativo">Inativo</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-modal-cancelar" onclick="fecharModaisProd()">Cancelar</button>
+                    <button type="submit" class="btn-modal-salvar">Atualizar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function abrirModalNovoProd() {
+            document.getElementById('novoProdImagem').value = '';
+            document.getElementById('previewNovoProdBox').style.display = 'none';
+            document.getElementById('modalNovoProd').style.display = 'flex';
+        }
+
+        function abrirModalEditarProd(btn) {
+            const id = btn.dataset.id;
+            const imgAtual = btn.dataset.imagem || '';
+            document.getElementById('formEditarProd').action = `/produtos/editar/${id}`;
+            document.getElementById('editProdNome').value = btn.dataset.nome;
+            document.getElementById('editProdDescricao').value = btn.dataset.descricao;
+            document.getElementById('editProdValor').value = btn.dataset.valor;
+            document.getElementById('editProdEstoque').value = btn.dataset.estoque;
+            document.getElementById('editProdMinimo').value = btn.dataset.minimo;
+            document.getElementById('editProdImagem').value = imgAtual;
+            document.getElementById('editProdStatus').value = btn.dataset.status;
+            atualizarPreviewLink(imgAtual, 'previewEditProdBox', 'previewEditProdImg');
+            document.getElementById('modalEditarProd').style.display = 'flex';
+        }
+
+        function fecharModaisProd() {
+            document.getElementById('modalNovoProd').style.display = 'none';
+            document.getElementById('modalEditarProd').style.display = 'none';
+        }
+
+        // Captura Ctrl + V de imagem copiada (print ou "Copiar imagem")
+        function colarImagemNoCampo(event, inputId, boxId, imgId) {
+            const items = (event.clipboardData || window.clipboardData).items;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    event.preventDefault();
+                    const blob = items[i].getAsFile();
+                    const reader = new FileReader();
+
+                    reader.onload = function(e) {
+                        const imgTemp = new Image();
+                        imgTemp.onload = function() {
+                            const canvas = document.createElement('canvas');
+                            const maxLargura = 500;
+                            const escala = imgTemp.width > maxLargura ? maxLargura / imgTemp.width : 1;
+                            canvas.width = imgTemp.width * escala;
+                            canvas.height = imgTemp.height * escala;
+
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(imgTemp, 0, 0, canvas.width, canvas.height);
+
+                            const base64Leve = canvas.toDataURL('image/jpeg', 0.85);
+                            document.getElementById(inputId).value = base64Leve;
+                            document.getElementById(imgId).src = base64Leve;
+                            document.getElementById(boxId).style.display = 'block';
+                        };
+                        imgTemp.src = e.target.result;
+                    };
+                    reader.readAsDataURL(blob);
+                    return;
+                }
+            }
+        }
+
+        // Atualiza a pré-visualização caso você cole um link (URL) ou nome de arquivo
+        function atualizarPreviewLink(valor, boxId, imgId) {
+            const v = (valor || '').trim();
+            const box = document.getElementById(boxId);
+            const img = document.getElementById(imgId);
+
+            if (!v) {
+                box.style.display = 'none';
+                return;
+            }
+
+            if (v.startsWith('http') || v.startsWith('data:image')) {
+                img.src = v;
+            } else {
+                img.src = `/img/Landing/${v}`;
+            }
+            box.style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>

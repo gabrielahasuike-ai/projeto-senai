@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Siciliano - Categorias</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-body">
+
+    <!-- Cabeçalho Admin -->
+    <header class="admin-navbar">
+        <a href="/" class="logo">
+            <img src="/img/Landing/logo.png" alt="Biblioteca Siciliano">
+        </a>
+
+        <nav class="admin-nav-links">
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/usuarios">Usuários</a>
+            <a href="/movimentacoes">Movimentações</a>
+            <a href="/categorias" class="active">Categoria</a>
+            <a href="/produtos">Lista de produtos</a>
+            <a href="/admin/logout">Sair</a>
+        </nav>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="dashboard-wrapper">
+        <div class="dashboard-header" style="margin-bottom: 24px;">
+            <h1>Categorias</h1>
+        </div>
+
+        <%
+            const visualCategorias = {
+                'suspense': { img: 'Manual para boas garotas.png', badge: 'LANÇAMENTO' },
+                'romance': { img: 'AmorTeoricamente.png', badge: 'NOVIDADE' },
+                'fantasia': { img: 'HarryPottereaOrdemdaFênix.png', badge: 'EM ALTA' },
+                'ficção científica': { img: 'Duna.png', badge: 'TOP 1' },
+                'comédia': { img: 'Nem todo outono é igual.png', badge: '' },
+                'autoajuda': { img: 'A síndrome da boazinha.png', badge: '' },
+                'terror': { img: 'Lady Killers.png', badge: '' },
+                'poesia': { img: 'A depressão é uma borboleta azul.png', badge: '' },
+                'drama': { img: 'A depressão é uma borboleta azul.png', badge: '' }
+            };
+        %>
+
+        <!-- Grade de Categorias -->
+        <section class="categorias-grid">
+            <% if (!categorias || categorias.length === 0) { %>
+                <p style="color: #8C8C8C;">Nenhuma categoria cadastrada.</p>
+            <% } else { %>
+                <% categorias.forEach(cat => { 
+                    const chave = (cat.conteudo || '').toLowerCase().trim();
+                    const info = visualCategorias[chave] || { img: 'livro1.png', badge: '' };
+                    const imagemSalva = (cat.imagem || '').trim();
+
+                    let srcImagem = `/img/Landing/${info.img}`;
+                    if (imagemSalva) {
+                        if (imagemSalva.startsWith('http') || imagemSalva.startsWith('data:image')) {
+                            srcImagem = imagemSalva;
+                        } else {
+                            srcImagem = `/img/Landing/${imagemSalva}`;
+                        }
+                    }
+                %>
+                    <div class="categoria-card">
+                        <div class="categoria-img-box">
+                            <% if (info.badge) { %>
+                                <span class="categoria-badge"><%= info.badge %></span>
+                            <% } %>
+
+                            <img 
+                                src="<%= srcImagem %>" 
+                                alt="<%= cat.conteudo %>"
+                                onerror="this.onerror=null; this.src='/img/Landing/livro1.png';">
+                        </div>
+
+                        <div class="categoria-footer">
+                            <span class="categoria-titulo"><%= cat.conteudo %></span>
+
+                            <div class="categoria-card-actions">
+                                <button 
+                                    type="button" 
+                                    class="btn-cat-mini edit" 
+                                    title="Editar ou excluir categoria"
+                                    data-id="<%= cat.id %>"
+                                    data-conteudo="<%= cat.conteudo %>"
+                                    data-status="<%= cat.status %>"
+                                    data-imagem="<%= imagemSalva %>"
+                                    onclick="abrirModalEditarCat(this)">
+                                    ✎
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } %>
+        </section>
+    </main>
+
+    <!-- Botão Flutuante (+) -->
+    <button type="button" class="fab-add-categoria" title="Nova categoria" onclick="abrirModalNovaCat()">
+        +
+    </button>
+
+    <!-- Modal: Nova Categoria -->
+    <div id="modalNovaCat" class="modal-overlay" style="display: none;">
+        <div class="modal-box">
+            <div class="login-card-bar"></div>
+            <h2>Nova Categoria</h2>
+            <form action="/categorias/criar" method="POST">
+                <div class="login-field">
+                    <label>Nome da Categoria</label>
+                    <input type="text" name="conteudo" placeholder="Ex: Poesia, Romance, Suspense..." required>
+                </div>
+
+                <div class="login-field">
+                    <label>Imagem (clique abaixo e aperte Ctrl + V)</label>
+                    <input 
+                        type="text" 
+                        id="novaCatImagem" 
+                        name="imagem" 
+                        placeholder="Cole aqui a imagem (Ctrl + V) ou o link dela..."
+                        onpaste="colarImagemNoCampo(event, 'novaCatImagem', 'previewNovaBox', 'previewNovaImg')"
+                        oninput="atualizarPreviewLink(this.value, 'previewNovaBox', 'previewNovaImg')">
+
+                    <div id="previewNovaBox" style="display: none; margin-top: 10px; text-align: center;">
+                        <img id="previewNovaImg" src="" alt="Pré-visualização" style="max-height: 110px; border-radius: 10px; border: 1px solid #EAE0D0;">
+                    </div>
+                </div>
+
+                <div class="login-field">
+                    <label>Status</label>
+                    <select name="status" class="modal-select">
+                        <option value="Ativo">Ativo</option>
+                        <option value="Inativo">Inativo</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-modal-cancelar" onclick="fecharModaisCat()">Cancelar</button>
+                    <button type="submit" class="btn-modal-salvar">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Editar Categoria (com opção de Deletar integrada) -->
+    <div id="modalEditarCat" class="modal-overlay" style="display: none;">
+        <div class="modal-box">
+            <div class="login-card-bar"></div>
+            <h2>Editar Categoria</h2>
+            
+            <form id="formEditarCat" method="POST">
+                <div class="login-field">
+                    <label>Nome da Categoria</label>
+                    <input type="text" id="editCatConteudo" name="conteudo" required>
+                </div>
+
+                <div class="login-field">
+                    <label>Imagem (clique abaixo e aperte Ctrl + V)</label>
+                    <input 
+                        type="text" 
+                        id="editCatImagem" 
+                        name="imagem" 
+                        placeholder="Cole aqui a imagem (Ctrl + V) ou o link dela..."
+                        onpaste="colarImagemNoCampo(event, 'editCatImagem', 'previewEditBox', 'previewEditImg')"
+                        oninput="atualizarPreviewLink(this.value, 'previewEditBox', 'previewEditImg')">
+
+                    <div id="previewEditBox" style="display: none; margin-top: 10px; text-align: center;">
+                        <img id="previewEditImg" src="" alt="Pré-visualização" style="max-height: 110px; border-radius: 10px; border: 1px solid #EAE0D0;">
+                    </div>
+                </div>
+
+                <div class="login-field">
+                    <label>Status</label>
+                    <select id="editCatStatus" name="status" class="modal-select">
+                        <option value="Ativo">Ativo</option>
+                        <option value="Inativo">Inativo</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions" style="justify-content: space-between; align-items: center; gap: 10px;">
+                    <button 
+                        type="button" 
+                        onclick="confirmarExclusaoCategoria()"
+                        style="background-color: #D9534F; color: #FFFFFF; border: none; padding: 11px 18px; border-radius: 25px; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 13px; cursor: pointer;">
+                        Deletar
+                    </button>
+
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn-modal-cancelar" onclick="fecharModaisCat()">Cancelar</button>
+                        <button type="submit" class="btn-modal-salvar">Atualizar</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Formulário auxiliar para enviar o POST de exclusão -->
+            <form id="formExcluirCatModal" method="POST" style="display: none;"></form>
+        </div>
+    </div>
+
+    <script>
+        function abrirModalNovaCat() {
+            document.getElementById('novaCatImagem').value = '';
+            document.getElementById('previewNovaBox').style.display = 'none';
+            document.getElementById('modalNovaCat').style.display = 'flex';
+        }
+
+        function abrirModalEditarCat(btn) {
+            const id = btn.dataset.id;
+            const imgAtual = btn.dataset.imagem || '';
+            document.getElementById('formEditarCat').action = `/categorias/editar/${id}`;
+            document.getElementById('formExcluirCatModal').action = `/categorias/excluir/${id}`;
+            document.getElementById('editCatConteudo').value = btn.dataset.conteudo;
+            document.getElementById('editCatImagem').value = imgAtual;
+            document.getElementById('editCatStatus').value = btn.dataset.status || 'Ativo';
+            atualizarPreviewLink(imgAtual, 'previewEditBox', 'previewEditImg');
+            document.getElementById('modalEditarCat').style.display = 'flex';
+        }
+
+        function confirmarExclusaoCategoria() {
+            const nome = document.getElementById('editCatConteudo').value;
+            if (confirm(`Tem certeza que deseja excluir a categoria "${nome}"?`)) {
+                document.getElementById('formExcluirCatModal').submit();
+            }
+        }
+
+        function fecharModaisCat() {
+            document.getElementById('modalNovaCat').style.display = 'none';
+            document.getElementById('modalEditarCat').style.display = 'none';
+        }
+
+        // Captura Ctrl + V de imagem copiada (print ou "Copiar imagem")
+        function colarImagemNoCampo(event, inputId, boxId, imgId) {
+            const items = (event.clipboardData || window.clipboardData).items;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    event.preventDefault();
+                    const blob = items[i].getAsFile();
+                    const reader = new FileReader();
+
+                    reader.onload = function(e) {
+                        const imgTemp = new Image();
+                        imgTemp.onload = function() {
+                            const canvas = document.createElement('canvas');
+                            const maxLargura = 500;
+                            const escala = imgTemp.width > maxLargura ? maxLargura / imgTemp.width : 1;
+                            canvas.width = imgTemp.width * escala;
+                            canvas.height = imgTemp.height * escala;
+
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(imgTemp, 0, 0, canvas.width, canvas.height);
+
+                            const base64Leve = canvas.toDataURL('image/jpeg', 0.85);
+                            document.getElementById(inputId).value = base64Leve;
+                            document.getElementById(imgId).src = base64Leve;
+                            document.getElementById(boxId).style.display = 'block';
+                        };
+                        imgTemp.src = e.target.result;
+                    };
+                    reader.readAsDataURL(blob);
+                    return;
+                }
+            }
+        }
+
+        // Atualiza a pré-visualização caso você cole um link (URL) ou nome de arquivo
+        function atualizarPreviewLink(valor, boxId, imgId) {
+            const v = (valor || '').trim();
+            const box = document.getElementById(boxId);
+            const img = document.getElementById(imgId);
+
+            if (!v) {
+                box.style.display = 'none';
+                return;
+            }
+
+            if (v.startsWith('http') || v.startsWith('data:image')) {
+                img.src = v;
+            } else {
+                img.src = `/img/Landing/${v}`;
+            }
+            box.style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
